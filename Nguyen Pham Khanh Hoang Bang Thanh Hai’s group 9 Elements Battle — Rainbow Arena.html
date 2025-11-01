@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>9 Elements Battle — Rainbow Arena</title>
+  <style>
+    :root{
+      --bg1: #ff9a9e;
+      --bg2: #fad0c4;
+      --glass: rgba(255,255,255,0.08);
+      --card-radius: 14px;
+      --accent: linear-gradient(90deg,#ff5f6d,#ffc371,#8bd3dd,#a18cd1,#f6d365);
+      --text: #fafafa;
+      --muted: rgba(255,255,255,0.8);
+      --shadow: 0 8px 24px rgba(10,10,20,0.35);
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    html,body{
+      height:100%;
+      margin:0;
+      background: radial-gradient(circle at 10% 20%, #0f3057 0%, rgba(15,48,87,0.85) 25%, rgba(8,16,32,0.85) 100%),
+                  linear-gradient(120deg, rgba(255,0,150,0.05), rgba(0,255,200,0.03));
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+      box-sizing:border-box;
+    }
+
+    .container{
+      width:100%;
+      max-width:1180px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.12));
+      border-radius:18px;
+      padding:20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(6px) saturate(120%);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      gap:16px;
+      margin-bottom:16px;
+    }
+    .logo{
+      width:72px;
+      height:72px;
+      border-radius:14px;
+      background: conic-gradient(from 0deg, #ff5f6d, #ffc371, #8bd3dd, #a18cd1, #8fe3a3, #ff5f6d);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#061826;
+      font-weight:800;
+      font-size:22px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35), inset 0 -6px 20px rgba(255,255,255,0.06);
+    }
+    h1{
+      margin:0;
+      font-size:20px;
+      letter-spacing:0.2px;
+    }
+    p.lead{
+      margin:0;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap:18px;
+    }
+
+    /* Left: Elements List */
+    .elements{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.08));
+      padding:14px;
+      border-radius:12px;
+      height:520px;
+      overflow:auto;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+
+    .elements-grid{
+      display:grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap:10px;
+    }
+
+    .element{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:10px;
+      border-radius:12px;
+      cursor:pointer;
+      transition:transform .16s ease, box-shadow .16s ease;
+      user-select:none;
+      border:1px solid rgba(255,255,255,0.03);
+      background: linear-gradient(180deg, rgba(255,255,255,0.012), rgba(0,0,0,0.06));
+    }
+    .element:hover{ transform: translateY(-6px); box-shadow: 0 8px 20px rgba(0,0,0,0.35); }
+
+    .badge{
+      width:54px;
+      height:54px;
+      border-radius:10px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#04121a;
+      font-weight:700;
+      font-size:13px;
+      box-shadow: inset 0 4px 12px rgba(255,255,255,0.06);
+    }
+    .meta{
+      flex:1;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+    }
+    .meta .name{ font-weight:700; font-size:15px; color: #fff; }
+    .meta .desc{ font-size:12px; color:var(--muted); margin-top:4px; }
+
+    /* Arena / right column */
+    .arena{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.09));
+      padding:16px;
+      border-radius:12px;
+      height:520px;
+      border:1px solid rgba(255,255,255,0.03);
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .rainbow-strip{
+      height:12px;
+      border-radius:999px;
+      background: linear-gradient(90deg, #ff5f6d, #ffc371, #8bd3dd, #a18cd1, #8fe3a3, #ffd27a, #ff5f6d);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    }
+
+    .battle-panel{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+    }
+
+    .slot{
+      flex:1;
+      height:160px;
+      border-radius:12px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.015), rgba(0,0,0,0.06));
+      border:1px dashed rgba(255,255,255,0.03);
+      transition: transform .14s ease;
+    }
+    .slot.active{ transform: translateY(-6px); box-shadow: 0 8px 28px rgba(0,0,0,0.35); }
+
+    .slot .title{ font-size:13px; color:var(--muted); }
+    .slot .chosen{
+      width:86px;height:86px;border-radius:12px; display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#04121a;
+      box-shadow: inset 0 6px 14px rgba(255,255,255,0.06);
+    }
+
+    .vs{
+      font-weight:900;
+      color:var(--muted);
+      margin:0 8px;
+      font-size:22px;
+    }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .btn{
+      background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      color:var(--text);
+      padding:8px 12px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.04);
+      cursor:pointer;
+      font-weight:700;
+    }
+    .btn.primary{
+      background:var(--accent);
+      color:#061826;
+      padding:9px 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      border:none;
+    }
+    .result{
+      height:56px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:10px;
+      border-radius:10px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(0,0,0,0.06));
+      color:var(--muted);
+      font-weight:700;
+    }
+    .result .winner{ color:#fff; font-size:16px; }
+
+    /* scoreboard */
+    .score{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      margin-left:auto;
+      color:var(--muted);
+      font-weight:700;
+      font-size:13px;
+    }
+
+    footer{
+      margin-top:10px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    /* badges colors */
+    .fire{ background: linear-gradient(180deg,#ff9a7a,#ff5f6d); }
+    .water{ background: linear-gradient(180deg,#7bd8ff,#3aa0ff); }
+    .earth{ background: linear-gradient(180deg,#c9a66b,#8d6e3f); }
+    .air{ background: linear-gradient(180deg,#dfe9ff,#a8c8ff); color:#04121a; }
+    .light{ background: linear-gradient(180deg,#fff6b7,#ffd56b); }
+    .dark{ background: linear-gradient(180deg,#9b9bff,#4d2b6d); }
+    .electric{ background: linear-gradient(180deg,#fff7b2,#ffd84d); color:#04121a; }
+    .ice{ background: linear-gradient(180deg,#e6f7ff,#bfefff); color:#04121a; }
+    .nature{ background: linear-gradient(180deg,#baf2b6,#64c36b); color:#04121a; }
+
+    /* small responsive */
+    @media (max-width:980px){
+      .layout{ grid-template-columns: 1fr; }
+      .elements{ height:420px; }
+      .arena{ height:auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="application" aria-label="9 Elements Battle — Rainbow Arena">
+    <header>
+      <div class="logo" aria-hidden="true">RB</div>
+      <div>
+        <h1>9 Elements Battle — Rainbow Arena</h1>
+        <p class="lead">Nguyen Pham Khanh Hoàng Bang Thanh Hai’s group — pick two elements and let the rainbow decide!</p>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="elements" aria-label="Elements list">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <strong>Elements</strong>
+          <small style="color:var(--muted)">Click an element to select (Slot A then Slot B)</small>
+        </div>
+
+        <div class="elements-grid" id="elementsGrid">
+          <!-- Element rows inserted by JS for clarity -->
+        </div>
+      </section>
+
+      <section class="arena" aria-label="Arena">
+        <div class="rainbow-strip" aria-hidden="true"></div>
+
+        <div class="battle-panel" role="region" aria-label="Battle panel">
+          <div class="slot" id="slotA" data-slot="A" aria-live="polite">
+            <div class="title">Slot A</div>
+            <div class="chosen" id="chosenA">—</div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+            <div class="vs">VS</div>
+            <div style="margin-top:8px" class="controls">
+              <button class="btn" id="autoBtn" title="Randomize both slots">Randomize</button>
+              <button class="btn primary" id="fightBtn" title="Start battle">Fight!</button>
+              <button class="btn" id="resetBtn" title="Reset selections">Reset</button>
+            </div>
+          </div>
+
+          <div class="slot" id="slotB" data-slot="B" aria-live="polite">
+            <div class="title">Slot B</div>
+            <div class="chosen" id="chosenB">—</div>
+          </div>
+        </div>
+
+        <div class="result" id="resultArea" role="status" aria-live="polite">
+          <div id="resultMsg">Choose two elements to begin the battle.</div>
+          <div class="score" style="margin-left:auto">
+            <span>A Wins: <span id="scoreA">0</span></span>
+            <span style="margin-left:8px">B Wins: <span id="scoreB">0</span></span>
+            <span style="margin-left:8px">Ties: <span id="scoreT">0</span></span>
+          </div>
+        </div>
+
+        <footer>
+          <div>Made for Nguyen Pham Khanh Hoàng Bang Thanh Hai’s group</div>
+          <div style="opacity:0.9">Rainbow Arena • 9 Elements</div>
+        </footer>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // Elements definition
+    const ELEMENTS = [
+      { id: 'fire',   name: 'Fire',     desc: 'Burns & passion',    css:'fire' },
+      { id: 'water',  name: 'Water',    desc: 'Flows & adapts',     css:'water' },
+      { id: 'earth',  name: 'Earth',    desc: 'Stability & stone',  css:'earth' },
+      { id: 'air',    name: 'Air',      desc: 'Speed & freedom',    css:'air' },
+      { id: 'light',  name: 'Light',    desc: 'Radiance & clarity', css:'light' },
+      { id: 'dark',   name: 'Dark',     desc: 'Shadows & mystery',  css:'dark' },
+      { id: 'electric',name: 'Electric',desc: 'Shock & spark',      css:'electric' },
+      { id: 'ice',    name: 'Ice',      desc: 'Cold & stillness',   css:'ice' },
+      { id: 'nature', name: 'Nature',   desc: 'Growth & roots',     css:'nature' }
+    ];
+
+    // Who beats whom (each element lists elements it defeats)
+    // Balanced-ish mapping (3 defeats per element)
+    const WINS = {
+      fire:     ['nature','ice','air'],
+      water:    ['fire','earth','electric'],
+      earth:    ['electric','light','ice'],
+      air:      ['earth','water','nature'],
+      light:    ['dark','ice','fire'],
+      dark:     ['light','nature','air'],
+      electric: ['water','light','fire'],
+      ice:      ['air','electric','nature'],
+      nature:   ['earth','dark','water']
+    };
+
+    // Build element list UI
+    const grid = document.getElementById('elementsGrid');
+    ELEMENTS.forEach(el=>{
+      const row = document.createElement('div');
+      row.className = 'element';
+      row.setAttribute('role','button');
+      row.setAttribute('tabindex','0');
+      row.dataset.id = el.id;
+
+      row.innerHTML = `
+        <div class="badge ${el.css}" aria-hidden="true">${el.name[0]}</div>
+        <div class="meta">
+          <div>
+            <div class="name">${el.name}</div>
+            <div class="desc">${el.desc}</div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);">Select</div>
+        </div>
+      `;
+
+      // click/select behavior
+      row.addEventListener('click', ()=> selectElement(el.id));
+      row.addEventListener('keydown', (e)=> { if(e.key === 'Enter' || e.key === ' ') selectElement(el.id); });
+
+      grid.appendChild(row);
+    });
+
+    // Slots / UI refs
+    const chosenA = document.getElementById('chosenA');
+    const chosenB = document.getElementById('chosenB');
+    const slotA = document.getElementById('slotA');
+    const slotB = document.getElementById('slotB');
+    const resultMsg = document.getElementById('resultMsg');
+    const fightBtn = document.getElementById('fightBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const autoBtn = document.getElementById('autoBtn');
+    const scoreA = document.getElementById('scoreA');
+    const scoreB = document.getElementById('scoreB');
+    const scoreT = document.getElementById('scoreT');
+
+    let selection = { A: null, B: null };
+    let scores = { A:0, B:0, T:0 };
+
+    function selectElement(id){
+      // If A empty -> put in A; else if B empty -> put in B; else replace A then shift B to null
+      if(!selection.A){
+        selection.A = id; renderSlot('A');
+      } else if(!selection.B){
+        // prevent selecting same element into both slots (allowed but will be tie)
+        selection.B = id; renderSlot('B');
+      } else {
+        // If both filled, allow replacing A then clearing B for new pick
+        selection.A = id;
+        selection.B = null;
+        renderSlot('A'); renderSlot('B');
+      }
+      resultMsg.textContent = 'Ready: pick two then click Fight!';
+      highlightSelectedCards();
+    }
+
+    function renderSlot(which){
+      const elId = selection[which];
+      const target = which === 'A' ? chosenA : chosenB;
+      const slot = which === 'A' ? slotA : slotB;
+      if(!elId){
+        target.textContent = '—';
+        target.className = 'chosen';
+        slot.classList.remove('active');
+      } else {
+        const el = ELEMENTS.find(e=>e.id===elId);
+        target.textContent = el.name;
+        target.className = 'chosen ' + (el.css || '');
+        slot.classList.add('active');
+      }
+    }
+
+    function highlightSelectedCards(){
+      document.querySelectorAll('.element').forEach(node=>{
+        node.style.outline = '';
+        if(selection.A && node.dataset.id === selection.A) node.style.outline = '3px solid rgba(255,255,255,0.09)';
+        if(selection.B && node.dataset.id === selection.B) node.style.outline = '3px solid rgba(255,255,255,0.14)';
+      });
+    }
+
+    function decideWinner(a,b){
+      if(a === b) return 'tie';
+      if(WINS[a] && WINS[a].includes(b)) return 'A';
+      if(WINS[b] && WINS[b].includes(a)) return 'B';
+      // fallback: random (should rarely hit if mapping complete)
+      return Math.random() < 0.5 ? 'A' : 'B';
+    }
+
+    fightBtn.addEventListener('click', ()=> {
+      if(!selection.A || !selection.B){
+        resultMsg.textContent = 'Select both Slot A and Slot B before fighting.';
+        return;
+      }
+      const a = selection.A, b = selection.B;
+      const winner = decideWinner(a,b);
+      const elA = ELEMENTS.find(e=>e.id===a).name;
+      const elB = ELEMENTS.find(e=>e.id===b).name;
+
+      if(winner === 'tie'){
+        resultMsg.innerHTML = `<span class="winner">Tie!</span> ${elA} vs ${elB} — both are evenly matched.`;
+        scores.T += 1; scoreT.textContent = scores.T;
+      } else if(winner === 'A'){
+        resultMsg.innerHTML = `<span class="winner">${elA} wins!</span> ${elA} defeats ${elB}.`;
+        scores.A += 1; scoreA.textContent = scores.A;
+      } else {
+        resultMsg.innerHTML = `<span class="winner">${elB} wins!</span> ${elB} defeats ${elA}.`;
+        scores.B += 1; scoreB.textContent = scores.B;
+      }
+      // lively flash
+      flashWinner(winner);
+    });
+
+    function flashWinner(winner){
+      const animClass = 'winner-flash';
+      if(winner === 'A'){
+        slotA.animate([{ transform:'scale(1)' },{ transform:'scale(1.06)' }, {transform:'scale(1)'}], { duration:480, easing:'ease-out' });
+      } else if(winner === 'B'){
+        slotB.animate([{ transform:'scale(1)' },{ transform:'scale(1.06)' }, {transform:'scale(1)'}], { duration:480, easing:'ease-out' });
+      } else {
+        // tie flash both
+        slotA.animate([{ opacity:1 },{ opacity:0.6 },{ opacity:1 }], { duration:420, iterations:2 });
+        slotB.animate([{ opacity:1 },{ opacity:0.6 },{ opacity:1 }], { duration:420, iterations:2 });
+      }
+    }
+
+    resetBtn.addEventListener('click', ()=> {
+      selection.A = null; selection.B = null;
+      renderSlot('A'); renderSlot('B');
+      resultMsg.textContent = 'Selections cleared. Choose two elements to begin.';
+      highlightSelectedCards();
+    });
+
+    autoBtn.addEventListener('click', ()=>{
+      const ids = ELEMENTS.map(e=>e.id);
+      const rand = ()=> ids[Math.floor(Math.random()*ids.length)];
+      selection.A = rand(); selection.B = rand();
+      renderSlot('A'); renderSlot('B');
+      resultMsg.textContent = 'Randomized! Click Fight to resolve.';
+      highlightSelectedCards();
+    });
+
+    // keyboard accessibility: slots clickable to clear
+    slotA.addEventListener('click', ()=>{ selection.A = null; renderSlot('A'); highlightSelectedCards(); });
+    slotB.addEventListener('click', ()=>{ selection.B = null; renderSlot('B'); highlightSelectedCards(); });
+
+    // initial render
+    renderSlot('A'); renderSlot('B');
+
+    // small helper: show wins list on hover (simple tooltip using title)
+    // Add title attributes to each element
+    document.querySelectorAll('.element').forEach(node=>{
+      const id = node.dataset.id;
+      const el = ELEMENTS.find(e=>e.id===id);
+      const wins = WINS[id] || [];
+      node.title = `${el.name} — defeats: ${wins.map(w=>{
+        const found = ELEMENTS.find(x=>x.id===w);
+        return found ? found.name : w;
+      }).join(', ')}`;
+    });
+
+    // friendly tip: keyboard hints
+    document.addEventListener('keydown', (e)=>{
+      // Space + R = randomize quickly
+      if((e.key === 'r' || e.key === 'R') && (e.ctrlKey || e.altKey === false)){
+        autoBtn.click();
+      }
+    });
+
+    // small courtesy: pre-fill two elements for immediate demo
+    selection.A = 'fire';
+    selection.B = 'water';
+    renderSlot('A'); renderSlot('B');
+    highlightSelectedCards();
+    resultMsg.textContent = 'Demo ready: Fire vs Water — click Fight to run a demo battle.';
+  </script>
+</body>
+</html>
